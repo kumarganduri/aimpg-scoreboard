@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Do AI-labelled commits last? About as long as the rest</title>
+<meta name="description" content="In 60 popular open-source projects, 41,342 commits labelled as AI-written were reworked 0.93 times as often as the 129,679 other commits: about the same. Pre-registered; all data public.">
+<meta property="og:type" content="article"><meta property="og:url" content="https://kumarganduri.github.io/aimpg-scoreboard/ai-labels/">
+<meta property="og:title" content="Do AI-labelled commits last? About as long as the rest">
+<meta property="og:description" content="In 60 popular open-source projects, 41,342 commits labelled as AI-written were reworked 0.93 times as often as the 129,679 other commits: about the same. Pre-registered; all data public.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single report column; each comparison gets a log-scale dot plot where 1× means "same as the baseline". */
+:root { --bg:#eef2f0; --paper:#f8faf9; --ink:#13302f; --muted:#557069; --line:#cfdcd7; --accent:#c27a00; --accent-soft:#f6e6c6;
+  --good:#1d7a4f; --dot:#3b6b65; --display:"Archivo","Helvetica Neue",Arial,sans-serif; --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0d1a1b; --paper:#132426; --ink:#e2ece8; --muted:#93aaa3;
+  --line:#24393a; --accent:#f0ad3a; --accent-soft:#3a2c12; --good:#5cc493; --dot:#8fbdb5; color-scheme:dark; } }
+:root[data-theme="dark"] { --bg:#0d1a1b; --paper:#132426; --ink:#e2ece8; --muted:#93aaa3; --line:#24393a; --accent:#f0ad3a;
+  --accent-soft:#3a2c12; --good:#5cc493; --dot:#8fbdb5; color-scheme:dark; }
+* { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 var(--body); }
+.wrap { max-width:880px; margin:0 auto; padding-inline:20px; padding-block:40px 72px; }
+h1,h2 { font-family:var(--display); font-stretch:112%; text-wrap:balance; margin:0; letter-spacing:-0.01em; }
+h1 { font-size:clamp(32px,6vw,50px); line-height:1.04; font-weight:800; } h2 { font-size:22px; font-weight:600; margin-top:44px; }
+p { max-width:68ch; margin:10px 0 0; } a { color:inherit; text-decoration-color:var(--accent); text-underline-offset:3px; }
+.eyebrow { font:500 12px/1 var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--accent); }
+.lede { color:var(--muted); font-size:18px; } small { color:var(--muted); display:block; font-size:12.5px; }
+.facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-top:24px; }
+.facts div { background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+.facts b { display:block; font:600 24px/1.2 var(--mono); font-variant-numeric:tabular-nums; }
+figure { margin:22px 0 0; background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:14px 16px 6px; }
+figcaption { font-size:15px; } .verdict { display:block; color:var(--muted); font-size:14px; margin-top:2px; }
+.tag { font:500 11px/1 var(--mono); text-transform:uppercase; letter-spacing:.08em; padding:3px 7px; border-radius:99px;
+  border:1px solid var(--line); color:var(--muted); margin-left:6px; vertical-align:2px; }
+.tag.found { color:var(--good); border-color:var(--good); }
+svg { width:100%; height:auto; display:block; margin-top:4px; } .grid { stroke:var(--line); stroke-width:1; }
+.one { stroke:var(--muted); stroke-width:1.5; stroke-dasharray:4 3; } .tick { fill:var(--muted); font:12px var(--mono); }
+.repo { fill:var(--dot); opacity:.55; } .ci { stroke:var(--accent); stroke-width:4; stroke-linecap:round; } .point { fill:var(--accent); }
+.legend { font-size:13px; color:var(--muted); margin-top:10px; }
+.tablewrap { overflow-x:auto; margin-top:16px; } table { border-collapse:collapse; width:100%; font-size:14px; min-width:760px; }
+th,td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+thead th { font:500 11.5px/1.3 var(--mono); text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+td.num { font-variant-numeric:tabular-nums; white-space:nowrap; } tr.found th { color:var(--good); }
+code { background:var(--accent-soft); padding:1px 5px; border-radius:4px; font:13px var(--mono); }
+ul { max-width:70ch; padding-left:20px; } li { margin-top:6px; }
+footer { margin-top:48px; border-top:1px solid var(--line); padding-top:14px; color:var(--muted); font-size:14px; }
+</style></head><body><div class="wrap">
+<div class="eyebrow">AI Coding MPG · Field study</div>
+<h1>Do AI-labelled commits last? About as long as the rest</h1>
+<p class="lede">In 60 popular open-source projects, commits that carry an AI coding tool's label were rewritten slightly less often
+than the commits next to them. The gap is about 7%, which the plan fixed in advance as too small to matter. The method was frozen
+before any of these projects was analyzed, and every number can be recomputed from the published data.</p>
+<div class="facts">
+<div><b>60</b>open-source repos</div><div><b>41,342</b>AI-labelled commits</div><div><b>129,679</b>other commits</div><div><b>0.93×</b>as often reworked</div>
+</div>
+
+<h2>The result</h2>
+<p>A commit counts as <b>reworked</b> when, within 30 days, later commits deleted 30% or more of the lines it added.
+That happened to <b>23.7%</b> of AI-labelled commits and <b>25.2%</b> of the others.</p>
+<figure><figcaption><b>AI-labelled vs other commits:</b> how many times as often reworked <span class="tag">about the same</span>
+<span class="verdict">Comparing like with like (same repo, same size of commit): 0.93×, 95% interval 0.88 to 0.98.</span></figcaption>
+<svg viewBox="0 0 760 222" role="img" aria-label="Each repo's ratio of rework rates, AI-labelled to other commits. Overall 0.93, 95% interval 0.88 to 0.98."><rect x="293.6" y="30" width="122.7" height="168" fill="var(--accent-soft)" opacity=".55"/><line class="grid" x1="50.2" x2="50.2" y1="30" y2="198"/><text class="tick" x="50.2" y="216" text-anchor="middle">0.33×</text><line class="grid" x1="164.4" x2="164.4" y1="30" y2="198"/><text class="tick" x="164.4" y="216" text-anchor="middle">0.5×</text><line class="grid" x1="293.6" x2="293.6" y1="30" y2="198"/><text class="tick" x="293.6" y="216" text-anchor="middle">0.8×</text><line class="grid" x1="416.3" x2="416.3" y1="30" y2="198"/><text class="tick" x="416.3" y="216" text-anchor="middle">1.25×</text><line class="grid" x1="545.5" x2="545.5" y1="30" y2="198"/><text class="tick" x="545.5" y="216" text-anchor="middle">2×</text><line class="grid" x1="656.9" x2="656.9" y1="30" y2="198"/><text class="tick" x="656.9" y="216" text-anchor="middle">3×</text><line class="one" x1="354.9" x2="354.9" y1="24" y2="198"/><text class="tick" x="354.9" y="16" text-anchor="middle">1× = same</text><line class="ci" x1="319.6" x2="348.6" y1="60" y2="60"/><rect class="point" x="328.2" y="54" width="12" height="12"/><text class="tick" x="358.6" y="64">all 60 repos: 0.93×</text><circle class="repo" cx="65.6" cy="96" r="5"><title>apache/kafka: 0.35 (102 AI-labelled, 1,568 other commits)</title></circle><circle class="repo" cx="142.7" cy="96" r="5"><title>RSSNext/Folo: 0.46 (617 AI-labelled, 264 other commits)</title></circle><circle class="repo" cx="174.7" cy="96" r="5"><title>astral-sh/uv: 0.52 (166 AI-labelled, 1,476 other commits)</title></circle><circle class="repo" cx="179.4" cy="108" r="5"><title>crewAIInc/crewAI: 0.53 (236 AI-labelled, 701 other commits)</title></circle><circle class="repo" cx="197.5" cy="96" r="5"><title>python/cpython: 0.56 (379 AI-labelled, 3,243 other commits)</title></circle><circle class="repo" cx="201.9" cy="108" r="5"><title>videojs/video.js: 0.57 (301 AI-labelled, 888 other commits)</title></circle><circle class="repo" cx="253.7" cy="96" r="5"><title>exo-explore/exo: 0.69 (258 AI-labelled, 367 other commits)</title></circle><circle class="repo" cx="254.5" cy="108" r="5"><title>HKUDS/LightRAG: 0.69 (1,501 AI-labelled, 1,894 other commits)</title></circle><circle class="repo" cx="262.0" cy="120" r="5"><title>novuhq/novu: 0.71 (951 AI-labelled, 857 other commits)</title></circle><circle class="repo" cx="264.3" cy="132" r="5"><title>openai/openai-python: 0.72 (122 AI-labelled, 288 other commits)</title></circle><circle class="repo" cx="278.8" cy="96" r="5"><title>seaweedfs/seaweedfs: 0.76 (744 AI-labelled, 2,964 other commits)</title></circle><circle class="repo" cx="280.6" cy="108" r="5"><title>gradio-app/gradio: 0.76 (133 AI-labelled, 452 other commits)</title></circle><circle class="repo" cx="282.7" cy="120" r="5"><title>milvus-io/milvus: 0.77 (746 AI-labelled, 1,483 other commits)</title></circle><circle class="repo" cx="288.4" cy="132" r="5"><title>qdrant/qdrant: 0.79 (706 AI-labelled, 1,024 other commits)</title></circle><circle class="repo" cx="295.7" cy="96" r="5"><title>gitroomhq/postiz-app: 0.81 (343 AI-labelled, 607 other commits)</title></circle><circle class="repo" cx="297.0" cy="108" r="5"><title>microsoft/WSL: 0.81 (263 AI-labelled, 674 other commits)</title></circle><circle class="repo" cx="298.0" cy="120" r="5"><title>pandas-dev/pandas: 0.81 (1,523 AI-labelled, 941 other commits)</title></circle><circle class="repo" cx="302.1" cy="132" r="5"><title>CopilotKit/CopilotKit: 0.82 (1,588 AI-labelled, 6,709 other commits)</title></circle><circle class="repo" cx="302.7" cy="144" r="5"><title>langfuse/langfuse: 0.83 (2,024 AI-labelled, 2,327 other commits)</title></circle><circle class="repo" cx="304.1" cy="156" r="5"><title>prisma/orm: 0.83 (680 AI-labelled, 4,270 other commits)</title></circle><circle class="repo" cx="308.3" cy="96" r="5"><title>topoteretes/cognee: 0.84 (1,154 AI-labelled, 3,200 other commits)</title></circle><circle class="repo" cx="312.8" cy="108" r="5"><title>AvaloniaUI/Avalonia: 0.86 (104 AI-labelled, 758 other commits)</title></circle><circle class="repo" cx="314.8" cy="120" r="5"><title>keycloak/keycloak: 0.86 (132 AI-labelled, 2,322 other commits)</title></circle><circle class="repo" cx="317.9" cy="132" r="5"><title>storybookjs/storybook: 0.87 (2,425 AI-labelled, 5,236 other commits)</title></circle><circle class="repo" cx="318.2" cy="144" r="5"><title>calcom/cal.diy: 0.88 (428 AI-labelled, 464 other commits)</title></circle><circle class="repo" cx="319.2" cy="156" r="5"><title>cli/cli: 0.88 (558 AI-labelled, 343 other commits)</title></circle><circle class="repo" cx="321.7" cy="96" r="5"><title>pnpm/pnpm: 0.89 (763 AI-labelled, 3,311 other commits)</title></circle><circle class="repo" cx="324.1" cy="108" r="5"><title>abi/screenshot-to-code: 0.89 (110 AI-labelled, 332 other commits)</title></circle><circle class="repo" cx="324.4" cy="168" r="5"><title>rails/rails: 0.90 (222 AI-labelled, 1,958 other commits)</title></circle><circle class="repo" cx="325.1" cy="180" r="5"><title>getsentry/sentry: 0.90 (3,696 AI-labelled, 12,463 other commits)</title></circle><circle class="repo" cx="326.3" cy="120" r="5"><title>ray-project/ray: 0.90 (799 AI-labelled, 2,404 other commits)</title></circle><circle class="repo" cx="330.5" cy="132" r="5"><title>emilk/egui: 0.92 (138 AI-labelled, 302 other commits)</title></circle><circle class="repo" cx="338.2" cy="96" r="5"><title>agno-agi/agno: 0.94 (317 AI-labelled, 909 other commits)</title></circle><circle class="repo" cx="345.4" cy="108" r="5"><title>cypress-io/cypress: 0.97 (631 AI-labelled, 249 other commits)</title></circle><circle class="repo" cx="348.0" cy="120" r="5"><title>zed-industries/zed: 0.97 (151 AI-labelled, 6,039 other commits)</title></circle><circle class="repo" cx="352.2" cy="96" r="5"><title>chatboxai/chatbox: 0.99 (228 AI-labelled, 787 other commits)</title></circle><circle class="repo" cx="352.2" cy="132" r="5"><title>pola-rs/polars: 0.99 (154 AI-labelled, 2,011 other commits)</title></circle><circle class="repo" cx="353.3" cy="144" r="5"><title>appwrite/appwrite: 0.99 (3,761 AI-labelled, 10,424 other commits)</title></circle><circle class="repo" cx="360.4" cy="108" r="5"><title>moeru-ai/airi: 1.02 (146 AI-labelled, 1,916 other commits)</title></circle><circle class="repo" cx="364.1" cy="96" r="5"><title>appsmithorg/appsmith: 1.03 (184 AI-labelled, 203 other commits)</title></circle><circle class="repo" cx="364.7" cy="120" r="5"><title>sgl-project/sglang: 1.04 (1,746 AI-labelled, 10,508 other commits)</title></circle><circle class="repo" cx="366.0" cy="132" r="5"><title>onyx-dot-app/onyx: 1.04 (1,277 AI-labelled, 3,725 other commits)</title></circle><circle class="repo" cx="374.6" cy="108" r="5"><title>jdx/mise: 1.07 (1,782 AI-labelled, 1,962 other commits)</title></circle><circle class="repo" cx="376.4" cy="96" r="5"><title>CherryHQ/cherry-studio: 1.08 (1,017 AI-labelled, 3,030 other commits)</title></circle><circle class="repo" cx="382.6" cy="120" r="5"><title>dotnet/aspnetcore: 1.11 (519 AI-labelled, 731 other commits)</title></circle><circle class="repo" cx="398.1" cy="96" r="5"><title>deepspeedai/DeepSpeed: 1.17 (106 AI-labelled, 452 other commits)</title></circle><circle class="repo" cx="400.9" cy="108" r="5"><title>strapi/strapi: 1.18 (238 AI-labelled, 917 other commits)</title></circle><circle class="repo" cx="403.7" cy="120" r="5"><title>mattermost/mattermost: 1.19 (816 AI-labelled, 977 other commits)</title></circle><circle class="repo" cx="406.9" cy="132" r="5"><title>langgenius/dify: 1.21 (403 AI-labelled, 5,427 other commits)</title></circle><circle class="repo" cx="419.6" cy="96" r="5"><title>apache/airflow: 1.26 (246 AI-labelled, 5,769 other commits)</title></circle><circle class="repo" cx="424.7" cy="108" r="5"><title>HeyPuter/puter: 1.29 (133 AI-labelled, 1,961 other commits)</title></circle><circle class="repo" cx="431.0" cy="96" r="5"><title>stanfordnlp/dspy: 1.32 (134 AI-labelled, 193 other commits)</title></circle><circle class="repo" cx="434.4" cy="120" r="5"><title>wailsapp/wails: 1.33 (107 AI-labelled, 494 other commits)</title></circle><circle class="repo" cx="435.0" cy="132" r="5"><title>medusajs/medusa: 1.34 (109 AI-labelled, 1,114 other commits)</title></circle><circle class="repo" cx="448.8" cy="96" r="5"><title>ComposioHQ/composio: 1.41 (317 AI-labelled, 1,100 other commits)</title></circle><circle class="repo" cx="453.8" cy="108" r="5"><title>solidjs/solid: 1.43 (1,617 AI-labelled, 380 other commits)</title></circle><circle class="repo" cx="461.4" cy="96" r="5"><title>streamlit/streamlit: 1.47 (566 AI-labelled, 758 other commits)</title></circle><circle class="repo" cx="506.9" cy="96" r="5"><title>electron/electron: 1.74 (288 AI-labelled, 884 other commits)</title></circle><circle class="repo" cx="522.9" cy="96" r="5"><title>nicolargo/glances: 1.84 (236 AI-labelled, 550 other commits)</title></circle><circle class="repo" cx="709.8" cy="96" r="5"><title>mifi/lossless-cut: 3.64 (201 AI-labelled, 119 other commits)</title></circle></svg></figure>
+<p class="legend">The square is the result over all 60 repos with its 95% interval. Each dot is one repo; hover or tap one for its name.
+Left of the dashed line means AI-labelled commits were reworked less often. The shaded band (0.80× to 1.25×) is what the plan called
+"about the same" before the data was read. AI-labelled commits were reworked less often in 33 repos, more often in
+18, and about as often in 9.</p>
+<p>The interval does not include 1, so the small difference is unlikely to be chance. The plan also required the same direction in at
+least 70% of the repos before saying "reworked less often", and it holds in 55%. So the statement is
+<b>"about the same"</b>.</p>
+
+<h2>Try it on your own repo</h2>
+<p>The same comparison runs on any git repo in one line. It reads git history only: no logs, no model, nothing uploaded.</p>
+<p><code>uvx aimpg repo</code></p>
+<p>It shows how many of your commits carry an AI label, how often each group was reworked, and the same by size of commit.</p>
+
+<h2>What was compared</h2>
+<ul>
+<li><b>AI-labelled:</b> the commit message has a co-author or "generated with" line naming an AI coding tool (Claude, Copilot, Cursor,
+Codex and others), or the tool is the commit's author.</li>
+<li><b>Other:</b> every other commit in the same repo. Dependency and CI bots are left out.</li>
+<li><b>Which repos:</b> chosen by a rule fixed in advance. From GitHub's most-starred projects in ten languages, the first 60 (by
+stars) that had at least 100 AI-labelled and 100 other code commits in 2026, among them
+electron, cpython, rails, pandas, sentry, kafka. 184 repos were read to find them. The 24 repos of an earlier trial run were left out.</li>
+<li><b>Which commits:</b> code commits on the default branch from January 2026, each at least 30 days old.</li>
+</ul>
+
+<h2>Other measures</h2>
+<p>These were named in advance as secondary. None is a headline, and all point the same way.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Measure</th><th>AI-labelled</th><th>Other</th><th>Ratio <small>95% interval</small></th><th>Repos lower / higher / same</th></tr></thead>
+<tbody><tr><th scope="row">Reworked: 30% deleted in 30 days (primary)</th><td class="num">23.7%</td><td class="num">25.2%</td><td class="num">0.93× <small>0.88 to 0.98</small></td><td class="num">33 / 18 / 9</td></tr><tr><th scope="row">50% deleted in 30 days</th><td class="num">16.7%</td><td class="num">18.6%</td><td class="num">0.90× <small>0.83 to 0.98</small></td><td class="num">34 / 20 / 6</td></tr>
+<tr><th scope="row">30% deleted in 14 days</th><td class="num">17.1%</td><td class="num">18.2%</td><td class="num">0.91× <small>0.86 to 0.96</small></td><td class="num">34 / 21 / 5</td></tr><tr><th scope="row">Reworked by a commit titled as a fix</th><td class="num">11.1%</td><td class="num">10.0%</td><td class="num">0.99× <small>0.90 to 1.08</small></td><td class="num">33 / 22 / 5</td></tr>
+<tr><th scope="row">Reverted outright</th><td class="num">0.3%</td><td class="num">0.3%</td><td class="num">0.81× <small>0.63 to 1.04</small></td><td class="num">24 / 10 / 26</td></tr><tr><th scope="row">Small commits (1 to 20 lines)</th><td class="num">26.5%</td><td class="num">28.3%</td><td class="num">0.90× <small>0.83 to 0.95</small></td><td class="num">34 / 19 / 7</td></tr>
+<tr><th scope="row">Large commits (more than 100 lines)</th><td class="num">22.7%</td><td class="num">24.0%</td><td class="num">0.96× <small>0.90 to 1.04</small></td><td class="num">32 / 25 / 3</td></tr></tbody></table></div>
+
+<h2>What this does not say</h2>
+<ul>
+<li><b>It does not say AI-written code is as good as human-written code.</b> Labels are voluntary. Much AI-assisted work carries no
+label and sits in the "other" group, which pulls the two rates together.</li>
+<li><b>It is not an experiment.</b> People choose when to use a tool and when to label. Labelled commits may differ in task, author
+and review. Only repo and commit size are adjusted for.</li>
+<li><b>"Reworked" is not "wrong".</b> Deleting lines can be normal iteration.</li>
+<li><b>Only merged work is visible.</b> AI work that review rejected never reaches the default branch.</li>
+<li><b>Popular open-source projects only.</b> Nothing here speaks for private codebases.</li>
+</ul>
+
+<h2>What went wrong</h2>
+<ul>
+<li><b>The label detector was checked on 200 random commits, by Claude and not by a person.</b> Of 100 AI-labelled commits, 1 was wrong:
+a release bot counted as Codex. Of 100 other commits, 5 plainly say an AI tool helped, in wording the detector did not look for.</li>
+<li><b>One check was added afterwards</b> and is marked as not pre-registered: the result without the repo where that bot commits is
+the same, 0.93× (0.88 to 0.98).</li>
+<li>The detector has since been fixed in aimpg. The study's numbers were produced with the earlier rule and are unchanged.</li>
+</ul>
+
+<h2>Check it yourself</h2>
+<ul>
+<li><a href="https://github.com/kumarganduri/aimpg/blob/main/docs/study/ai-labels/results/RESULTS.md">The full write-up</a>: every repo's own numbers, all secondary results, and the deviations.</li>
+<li><a href="https://github.com/kumarganduri/aimpg/tree/main/docs/study/ai-labels/PREREGISTRATION.md">The pre-registration</a>, frozen in commit <code>9b2955b</code> before the run.</li>
+<li><a href="https://github.com/kumarganduri/aimpg/tree/main/docs/study/ai-labels/results">The data and scripts</a>: the commit rows of all 60 repos, the candidate list, and the 200 hand-checked commits.</li>
+</ul>
+
+<footer>AI Coding MPG field study · December 2026 · <a href="https://github.com/kumarganduri/aimpg">github.com/kumarganduri/aimpg</a> ·
+<a href="../report-1/">Report No. 1</a><br>Disclosure: aimpg is built by one developer using Claude Code, with no affiliation to any
+tool vendor. Claude is one of the tools whose labels are counted, and Claude ran the analysis and the hand check. No model was called
+to produce the numbers, and the study cost nothing to run.</footer>
+</div></body></html>
