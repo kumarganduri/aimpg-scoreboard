@@ -62,3 +62,4 @@ The record then leaves the scoreboard, but it stays in this repo's git history a
 - `.github/workflows/pages.yml`: on merge, `aimpg scoreboard build` makes the page (rules in
   [aimpg/scoreboard.py](https://github.com/kumarganduri/aimpg/blob/main/aimpg/scoreboard.py)).
 - Data license: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
