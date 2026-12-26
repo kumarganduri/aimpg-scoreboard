@@ -28,6 +28,7 @@ jobs:
       - run: cp -R ai-labels site/ai-labels  # field study: do AI-labelled commits last?
       - run: cp -R ai-or-never site/ai-or-never  # daily quiz and lookup: which projects credit AI?
       - run: cp -R linux-label site/linux-label  # field study: what happened when Linux dropped its AI label?
+      - run: python3 tools/add_links.py site  # studies and the quiz, linked from the front page
       - run: python3 tools/add_counter.py site  # visit counter, added to the built pages only
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3
         with:
