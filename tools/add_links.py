@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 LINKS = (
+    ("asked", "\u201cDid you use AI?\u201d", "What people answered when open-source projects asked, and what their commits said."),
     ("your-2026", "Your 2026 with AI", "Type your GitHub name. How much of your year says AI helped?"),
     ("linux-label", "Linux dropped its AI label. Then AI \u201cdisappeared.\u201d", "Commits saying AI helped went from 18% to 5% in two months."),
     ("ai-labels", "Do AI-labelled commits last?", "60 open-source projects: about as long as the rest."),
