@@ -9,11 +9,11 @@ main{width:100%;max-width:560px}h1{font-size:clamp(46px,14vw,84px);line-height:.
 form{display:grid;gap:12px}input{width:100%;font:600 20px system-ui;padding:19px 18px;border-radius:14px;border:2px solid #7d8891;background:#1a2026;color:#f4f1ea}input::placeholder{color:#98a1a8}
 button,.b{font:700 19px system-ui;padding:19px 14px;border:0;border-radius:14px;cursor:pointer;background:#ffd166;color:#101418;width:100%;text-align:center;text-decoration:none;display:block}button:hover,.b:hover{filter:brightness(.92)}button:disabled{opacity:.6;cursor:default}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}.alt{background:#2c343b;color:#f4f1ea}.row{display:grid;gap:12px;margin-top:16px}small{display:block;color:#98a1a8;font-size:14px;margin-top:22px}a{color:#ffd166}
-canvas{width:100%;height:auto;border-radius:18px;display:block;border:1px solid #2c343b}#s{min-height:26px;margin-top:14px;color:#ffd166}.why{background:#1a2026;border-radius:14px;padding:16px 18px;margin-top:16px;color:#c3c8cc}
+#p{width:100%;height:auto;border-radius:18px;display:block;border:1px solid #2c343b}#s{min-height:26px;margin-top:14px;color:#ffd166}#tip{font-size:15px;margin:10px 0 0}textarea{width:100%;font:16px/1.4 system-ui;padding:14px;border-radius:14px;border:2px solid #7d8891;background:#1a2026;color:#f4f1ea;min-height:130px;resize:vertical}.why{background:#1a2026;border-radius:14px;padding:16px 18px;margin-top:16px;color:#c3c8cc}
 </style></head><body><main>
 <div id="in"><h1>Your 2026 with <span>AI</span></h1><p>Type your GitHub name. See how much of your year says AI helped.</p>
-<form id="f"><input id="u" name="u" placeholder="your GitHub name" aria-label="Your GitHub name" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="60"><button id="go">Show my year</button></form><div id="s" role="status"></div></div>
-<div id="out" hidden><canvas id="c" width="1080" height="1080" role="img"></canvas><div class="row"><button id="save">Save the picture</button><button id="copy" class="alt">Copy the text</button><button id="again" class="alt">Try another name</button></div><div class="why" id="why"></div></div>
+<form id="f"><input id="u" placeholder="your GitHub name" aria-label="Your GitHub name" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="60"><button id="go">Show my year</button></form><div id="s" role="status"></div></div>
+<div id="out" hidden><canvas id="c" width="1080" height="1080" hidden></canvas><img id="p" alt=""><p id="tip">On a phone you can also press and hold the picture to save it.</p><div class="row"><button id="save">Save the picture</button><button id="copy" class="alt">Copy the text</button><textarea id="txt" readonly hidden aria-label="Text to copy"></textarea><button id="again" class="alt">Try another name</button></div><div class="why" id="why"></div></div>
 <small>Counts your public commits whose message credits Claude, Copilot, Cursor or Codex, using GitHub’s own search. It can’t see private work, or AI use nobody mentioned. Your browser asks GitHub directly: the name you type is not sent to us or saved. <a href="../linux-label/">Why “nobody mentioned” matters.</a></small>
 </main><script>
 const $=x=>document.getElementById(x),API='https://api.github.com/',YEAR=2026,AVERAGE=20,WAIT=2500,PAUSE=45;
@@ -60,7 +60,7 @@ function draw(r){const c=$('c'),g=c.getContext('2d'),p=r.ai/r.all;g.textBaseline
  g.fillStyle='#ffd166';fit(g,twin(r),38,920,700);g.fillText(twin(r),80,930);
  const b=r.first?'First AI credit ever: '+day(r.first):'';g.fillStyle='#c3c8cc';fit(g,b,38,920,600);g.fillText(b,80,980);
  g.fillStyle='#98a1a8';fit(g,'What’s yours?  kumarganduri.github.io/aimpg-scoreboard/your-2026',27,920,500);g.fillText('What’s yours?  kumarganduri.github.io/aimpg-scoreboard/your-2026',80,1040);
- c.setAttribute('aria-label','@'+r.name+'. '+line(r))}
+ const i=$('p');i.src=c.toDataURL('image/png');i.alt='@'+r.name+'. '+line(r)+' '+twin(r)+'.';$('txt').hidden=true}
 function why(r){const t=r.ai?`For scale: in the average popular open-source project, about ${AVERAGE}% of November’s commits credited AI.`:'Zero can mean two things: you didn’t use AI, or nothing asked you to say so. <a href="../linux-label/">Linux shows how different those are.</a>';
  $('why').innerHTML=t+'<br><br>Want your private repos too, and how much of the code is still there? <code>uvx aimpg year ~/code</code> runs on your machine.'}
 $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;$('s').textContent='Asking GitHub…';try{R=await lookup($('u').value);
@@ -68,7 +68,9 @@ $('f').onsubmit=async e=>{e.preventDefault();$('go').disabled=true;$('s').textCo
  catch(x){$('s').textContent=x instanceof Say?x.message:'Something went wrong. Try again in a minute.'}finally{$('go').disabled=false}};
 $('again').onclick=()=>{$('out').hidden=true;$('in').hidden=false;$('u').value='';$('u').focus()};
 const done=(b,t)=>{const o=b.dataset.t||(b.dataset.t=b.textContent);b.textContent=t;setTimeout(()=>b.textContent=o,1800)};
-$('save').onclick=()=>$('c').toBlob(async b=>{const f=new File([b],'my-2026-with-ai.png',{type:'image/png'});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
+$('save').onclick=()=>$('c').toBlob(async b=>{const f=new File([b],'my-2026-with-ai.png',{type:'image/png'}),app=/LinkedInApp|FBA[NV]|Instagram|Twitter|Line\//i.test(navigator.userAgent);
+ if(app&&!(navigator.canShare&&navigator.canShare({files:[f]}))){$('tip').textContent='This app’s browser can’t save files. Press and hold the picture to save it, or open this page in your normal browser.';$('tip').style.color='#ffd166';$('tip').scrollIntoView({block:'center'});return}
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);done($('save'),'Saved')});
-$('copy').onclick=async()=>{const t=post(R)+'\n\nWhat’s yours? https://kumarganduri.github.io/aimpg-scoreboard/your-2026/';try{await navigator.clipboard.writeText(t);done($('copy'),'Copied')}catch(e){prompt('Copy this:',t)}};
+$('copy').onclick=async()=>{const t=post(R)+'\n\nWhat’s yours? https://kumarganduri.github.io/aimpg-scoreboard/your-2026/';try{await navigator.clipboard.writeText(t);done($('copy'),'Copied')}catch(e){const x=$('txt');x.value=t;x.hidden=false;x.focus();x.select()/* built-in browsers of apps often block copying */}};
 </script></body></html>
