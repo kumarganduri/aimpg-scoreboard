@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 LINKS = (
+    ("review", "Would you accept this code?", "Eight small changes, four with a bug. Can you spot them?"),
     ("admit", "Admit you used AI. Does your code get rejected more?", "Guess the number first, then see what happened in 39 open-source projects."),
     ("asked", "\u201cDid you use AI?\u201d", "What people answered when open-source projects asked, and what their commits said."),
     ("your-2026", "Your 2026 with AI", "Type your GitHub name. How much of your year says AI helped?"),
