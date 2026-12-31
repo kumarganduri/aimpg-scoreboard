@@ -31,7 +31,8 @@ jobs:
       - run: cp -R your-2026 site/your-2026  # type a GitHub name: how much of your 2026 says AI helped?
       - run: cp -R asked site/asked  # census: what people answer when projects ask "did you use AI?"
       - run: cp -R admit site/admit  # study: are changes that say yes to AI turned down more?
-      - run: cp -R review site/review  # game and study: eight small code changes, four with a bug
+      - run: cp -R review site/review  # taken down: old links go to Open Door
+      - run: cp -R open-door site/open-door  # what happens to outside pull requests, project by project
       - run: python3 tools/add_links.py site  # studies and the quiz, linked from the front page
       - run: python3 tools/add_counter.py site  # visit counter, added to the built pages only
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3

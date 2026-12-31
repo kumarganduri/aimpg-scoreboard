@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 LINKS = (
-    ("review", "Would you accept this code?", "Eight small changes, four with a bug. Can you spot them?"),
+    ("open-door", "Will they take your pull request?", "What happened to outside pull requests in 484 open-source projects. Look yours up."),
     ("admit", "Admit you used AI. Does your code get rejected more?", "Guess the number first, then see what happened in 39 open-source projects."),
     ("asked", "\u201cDid you use AI?\u201d", "What people answered when open-source projects asked, and what their commits said."),
     ("your-2026", "Your 2026 with AI", "Type your GitHub name. How much of your year says AI helped?"),
@@ -27,7 +27,7 @@ def main(site: str) -> int:
         print("front page: no place found for the links, left as it is")
         return 0
     items = "".join(f'<li><a href="{path}/">{name}</a> {what}</li>' for path, name, what in LINKS if (Path(site) / path / "index.html").is_file())
-    page.write_text(f"{text[:end + 4]}<p><b>Studies and a game</b></p><ul>{items}</ul>{text[end + 4:]}")
+    page.write_text(f"{text[:end + 4]}<p><b>Look-ups and studies</b></p><ul>{items}</ul>{text[end + 4:]}")
     print(f"front page: {items.count('<li>')} links added")
     return 0
 
